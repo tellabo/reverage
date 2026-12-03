@@ -1,1711 +1,391 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <!-- 모바일 브라우저 뷰포트 및 노치/홈바 안전 여백 설정 -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>눈치 단타: 바이스 오피스 60초</title>
-
-    <!-- SNS / 단톡방 공유용 OpenGraph 메타태그 -->
-    <meta property="og:title" content="눈치 단타: 바이스 오피스 60초">
-    <meta property="og:description" content="시드 100만 원으로 60초 안에 최대 1조 원 조기 퇴사 도전! 김 부장·이 차장·박 과장 3인 감시를 뚫고 명예의 전당 1위에 오르세요!">
-    <meta property="og:type" content="website">
-    <meta name="theme-color" content="#070410">
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=JetBrains+Mono:wght@600;800&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
-
-    <style>
-        /* 모바일 롱프레스 텍스트 선택, 콜아웃, 스크롤 간섭 원천 차단 */
-        * {
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-touch-callout: none;
-            -webkit-tap-highlight-color: transparent;
-        }
-        html, body {
-            font-family: 'Noto Sans KR', sans-serif;
-            background-color: #070410;
-            color: #f8fafc;
-            overflow: hidden;
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100dvh;
-            min-height: -webkit-fill-available;
-            touch-action: manipulation;
-            overscroll-behavior: none;
-        }
-        input {
-            user-select: text;
-            -webkit-user-select: text;
-        }
-        .font-title {
-            font-family: 'Black Han Sans', sans-serif;
-        }
-        .font-mono-num {
-            font-family: 'JetBrains Mono', monospace;
-        }
-        .vice-scanlines {
-            background: linear-gradient(
-                rgba(18, 16, 16, 0) 50%,
-                rgba(0, 0, 0, 0.22) 50%
-            );
-            background-size: 100% 4px;
-        }
-        .vice-neon-text {
-            text-shadow: 0 0 10px rgba(236, 72, 153, 0.85), 0 0 22px rgba(6, 182, 212, 0.7);
-        }
-        .touch-action-none {
-            touch-action: none !important;
-            -webkit-touch-callout: none !important;
-            -webkit-user-select: none !important;
-            user-select: none !important;
-        }
-        .safe-bottom {
-            padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
-        }
-
-        @keyframes shake {
-            0%, 100% { transform: translate(0, 0) rotate(0deg); }
-            15% { transform: translate(-8px, -6px) rotate(-1deg); }
-            30% { transform: translate(8px, 5px) rotate(1deg); }
-            45% { transform: translate(-6px, 6px) rotate(-0.5deg); }
-            60% { transform: translate(6px, -5px) rotate(0.5deg); }
-            75% { transform: translate(-4px, 3px) rotate(0deg); }
-        }
-        .animate-shake {
-            animation: shake 0.42s cubic-bezier(.36,.07,.19,.97) both;
-        }
-        @keyframes pumpGlow {
-            0%, 100% { box-shadow: 0 0 18px rgba(236, 72, 153, 0.55), inset 0 0 12px rgba(255,255,255,0.2); }
-            50% { box-shadow: 0 0 36px rgba(6, 182, 212, 0.85), inset 0 0 20px rgba(255,255,255,0.4); }
-        }
-        .btn-pump {
-            animation: pumpGlow 1.4s infinite;
-            transition: transform 0.06s ease, filter 0.08s ease;
-        }
-        .btn-pump:active, .btn-pump.holding {
-            transform: scale(0.96) translateY(3px);
-            filter: brightness(1.18);
-        }
-        @keyframes ticker {
-            0% { transform: translateX(100%); }
-            100% { transform: translateX(-140%); }
-        }
-        .animate-ticker {
-            display: inline-block;
-            white-space: nowrap;
-            animation: ticker 13s linear infinite;
-        }
-        @keyframes feverBorder {
-            0% { border-color: #ec4899; box-shadow: 0 0 28px rgba(236, 72, 153, 0.65); }
-            50% { border-color: #22d3ee; box-shadow: 0 0 38px rgba(34, 211, 238, 0.8); }
-            100% { border-color: #ec4899; box-shadow: 0 0 28px rgba(236, 72, 153, 0.65); }
-        }
-        .fever-active {
-            animation: feverBorder 0.7s infinite;
-        }
-        @keyframes dangerEdgePulse {
-            0%, 100% { box-shadow: inset 0 0 0 0 rgba(244, 63, 94, 0); }
-            50% { box-shadow: inset 0 0 34px 8px rgba(244, 63, 94, 0.85); }
-        }
-        .danger-edge {
-            animation: dangerEdgePulse 0.4s infinite;
-        }
-        @keyframes stampSlam {
-            0% { transform: scale(2.8) rotate(-14deg); opacity: 0; }
-            65% { transform: scale(0.92) rotate(-6deg); opacity: 1; }
-            100% { transform: scale(1) rotate(-8deg); opacity: 1; }
-        }
-        .animate-stamp {
-            animation: stampSlam 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
-        }
-        @keyframes snipePop {
-            0% { transform: scale(0.5) translateY(8px); opacity: 0; }
-            30% { transform: scale(1.15) translateY(-4px); opacity: 1; }
-            100% { transform: scale(1) translateY(-18px); opacity: 0; }
-        }
-        .animate-snipe {
-            animation: snipePop 0.75s ease-out forwards;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>REVERAGE // ROAD RUN</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%; height: 100%;
+      background: #0d1017;
+      color: #f4f6fb;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #game-wrap {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      max-width: 960px;
+      max-height: 640px;
+      background: #141923;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .hud {
+      position: absolute;
+      top: 16px; left: 16px; right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 12px;
+    }
+    .badge {
+      background: rgba(13, 16, 23, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .badge span { color: #5eead4; font-variant-numeric: tabular-nums; }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 13, 20, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 14px;
+    }
+    .overlay.hidden { display: none; }
+    .title {
+      font-size: clamp(26px, 5vw, 42px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      max-width: 440px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+    .btn {
+      margin-top: 6px;
+      pointer-events: auto;
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 28px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #091318;
+      background: linear-gradient(135deg, #5eead4, #38bdf8);
+      box-shadow: 0 10px 24px rgba(56, 189, 248, 0.3);
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn:active { transform: translateY(1px); }
+    .controls-hint {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: rgba(244,246,251,0.65);
+      background: rgba(13, 16, 23, 0.55);
+      padding: 6px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+  </style>
 </head>
-<body class="flex flex-col items-center justify-center bg-[#070410]">
+<body>
+  <div id="game-wrap">
+    <canvas id="c"></canvas>
 
-    <!-- 메인 게임 컨테이너 (100dvh 기준 모바일/PC 반응형) -->
-    <div id="gameWrapper" class="relative w-full max-w-md h-full sm:h-[95dvh] sm:max-h-[890px] sm:rounded-3xl bg-[#0d081d] border-0 sm:border-2 border-fuchsia-500/40 shadow-2xl flex flex-col overflow-hidden">
-
-        <!-- 스캔라인 & 시각 경고 오버레이 -->
-        <div class="pointer-events-none absolute inset-0 z-20 vice-scanlines opacity-25"></div>
-        <div id="visualAlertEdge" class="pointer-events-none absolute inset-0 z-30 transition-opacity duration-100 opacity-0"></div>
-
-        <!-- 피크 스나이프(28x~35x 고점 포착) 이펙트 플래시 -->
-        <div id="peakSnipeOverlay" class="hidden pointer-events-none absolute inset-x-0 top-[42%] z-30 flex justify-center">
-            <div class="animate-snipe px-4 py-1.5 rounded-full bg-amber-400/95 text-slate-950 font-title text-lg sm:text-xl tracking-wider shadow-[0_0_25px_rgba(251,191,36,0.95)] border-2 border-white">
-                ⚡ PEAK SNIPE! 고점 폭발!
-            </div>
-        </div>
-
-        <!-- 적발 시 시말서 발부 순간 스탬프 오버레이 -->
-        <div id="caughtFlashOverlay" class="hidden absolute inset-0 z-40 bg-rose-950/75 backdrop-blur-[2px] flex flex-col items-center justify-center p-4 pointer-events-none">
-            <div class="animate-stamp px-6 py-3 border-4 border-rose-500 bg-slate-950/95 shadow-[0_0_45px_rgba(244,63,94,0.95)] text-center rounded-xl">
-                <div class="font-title text-4xl sm:text-5xl tracking-widest text-rose-500">
-                    시말서 발부!
-                </div>
-                <div id="caughtSubText" class="text-xs sm:text-sm font-black text-amber-300 mt-1">
-                    근무 태만 적발! (시말서 1/3장)
-                </div>
-            </div>
-        </div>
-
-        <!-- 1. 상단 오피스 반실사 3인 빌런 순찰 구역 (김 부장 + 이 차장 + 박 과장) -->
-        <div id="bossZone" class="relative h-[36%] min-h-[215px] w-full bg-[#090d1a] border-b-4 border-fuchsia-500/50 overflow-hidden flex flex-col justify-between p-2.5 sm:p-3 shrink-0">
-            <!-- 상단 HUD: 60.0초 타이머 | 직급/최고기록 | 시말서 경고(3장) | 음소거 -->
-            <div class="flex items-center justify-between z-20 gap-1">
-                <div id="timerPill" class="flex items-center gap-1 bg-slate-950/90 px-2 py-1 rounded-full border border-cyan-400/60 shadow-[0_0_12px_rgba(34,211,238,0.3)] shrink-0">
-                    <span class="text-[9px] font-black text-cyan-300">TIME</span>
-                    <span id="timerText" class="text-xs sm:text-sm font-black text-white font-mono-num">60.0s</span>
-                </div>
-
-                <div class="flex items-center gap-1 bg-slate-950/90 px-2 py-1 rounded-full border border-fuchsia-500/40 min-w-0">
-                    <span id="corpRankBadge" class="text-[10px] font-black text-amber-300 truncate">수습 인턴</span>
-                    <span class="text-slate-600 text-[10px]">|</span>
-                    <span id="bestRecordBadge" class="text-[10px] font-extrabold text-emerald-400 font-mono-num truncate">100만원</span>
-                </div>
-
-                <!-- 시말서 카운트 (3장 누적 시 해고) -->
-                <div class="flex items-center gap-0.5 bg-slate-950/90 px-2 py-1 rounded-full border border-rose-500/50 shrink-0" title="시말서 3장 누적 시 즉시 해고됩니다!">
-                    <span class="text-[9px] text-slate-300 font-bold mr-0.5">시말서</span>
-                    <span id="strike1" class="text-xs text-slate-600 transition-all">📄</span>
-                    <span id="strike2" class="text-xs text-slate-600 transition-all">📄</span>
-                    <span id="strike3" class="text-xs text-slate-600 transition-all">📄</span>
-                </div>
-
-                <button id="muteBtn" type="button" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-950/90 border border-slate-700 flex items-center justify-center text-xs sm:text-sm hover:bg-slate-800 active:scale-90 transition shrink-0 cursor-pointer" aria-label="음소거 토글">
-                    🔊
-                </button>
-            </div>
-
-            <!-- 60fps 반실사(Semi-Realistic) 3인 빌런 렌더링 캔버스 -->
-            <canvas id="bossCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
-
-            <!-- 빌런 대사 말풍선 & 통합 눈치 위험도 게이지 -->
-            <div class="relative z-20 flex flex-col items-center mt-auto">
-                <div id="bossSpeech" class="opacity-0 transition-opacity duration-150 mb-1 px-3 py-0.5 rounded-2xl bg-white/95 text-slate-950 font-black text-[11px] sm:text-xs shadow-lg border-2 border-fuchsia-600 max-w-[95%] truncate">
-                    "어이 김대리, 일 잘 되가나?"
-                </div>
-
-                <div class="w-full max-w-[345px] bg-slate-950/90 p-1.5 rounded-xl border border-fuchsia-500/40 backdrop-blur-sm">
-                    <div class="flex justify-between items-center text-[10px] font-bold mb-1 px-1">
-                        <span id="bossStatusLabel" class="text-cyan-300 truncate">🚶 3인 순찰 중 (뒤통수 안전)</span>
-                        <span id="suspicionPercent" class="font-mono-num text-slate-300 ml-1 shrink-0">0%</span>
-                    </div>
-                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                        <div id="suspicionBar" class="h-full w-0 bg-gradient-to-r from-cyan-400 via-amber-400 to-rose-600 transition-all duration-75 rounded-full"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- 2. 바이스 시티 밈 속보 뉴스 티커 -->
-        <div id="newsBar" class="h-6 bg-slate-950 border-b border-fuchsia-500/30 flex items-center overflow-hidden px-2 relative z-20 shrink-0">
-            <span id="newsTag" class="z-10 bg-fuchsia-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded mr-2 shrink-0">속보</span>
-            <div class="overflow-hidden w-full">
-                <div id="newsTickerText" class="animate-ticker text-[11px] font-bold text-cyan-300">
-                    [속보] 시드머니 100만 원 개장! 김 부장·이 차장·박 과장 3인 시야를 피해 60초 내 1조 원 조기 퇴사 도전!
-                </div>
-            </div>
-        </div>
-
-        <!-- 3. 내 모니터 영역 (단타 터미널 + 랜덤 시작 스파이크 레버리지 차트 <-> 가짜 엑셀 보고서) -->
-        <div id="monitorZone" class="relative flex-1 min-h-0 w-full flex flex-col overflow-hidden">
-
-            <!-- A. 주식/코인 단타 트레이딩 화면 -->
-            <div id="tradingScreen" class="absolute inset-0 bg-[#090d1a] flex flex-col justify-between p-2.5 sm:p-3 transition-opacity duration-75">
-                <!-- 상단: 현재 종목 & 계좌 잔고(100만 -> 1조 목표 바) & 파동 배수 -->
-                <div class="flex justify-between items-start z-10 gap-2">
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-center gap-1.5 mb-0.5 flex-wrap">
-                            <span id="stockTickerName" class="px-2 py-0.5 rounded-md bg-fuchsia-500/20 border border-fuchsia-500/50 text-fuchsia-300 font-black text-[11px]">
-                                📈 칼퇴기원홀딩스
-                            </span>
-                            <span id="feverBadge" class="hidden px-1.5 py-0.2 bg-amber-400 text-slate-950 text-[9px] font-black rounded animate-bounce shrink-0">🔥 칼익절 2X</span>
-                        </div>
-
-                        <!-- 실시간 총자산 & 수익률 -->
-                        <div class="flex items-baseline gap-1.5 flex-wrap">
-                            <span id="totalBalanceText" class="text-lg sm:text-2xl font-extrabold text-white font-mono-num tracking-tight">
-                                100만원
-                            </span>
-                            <span id="roiBadge" class="text-[11px] font-black font-mono-num text-emerald-400">
-                                (+0%)
-                            </span>
-                        </div>
-
-                        <!-- 1조 원 퇴사 목표 진행률 게이지 -->
-                        <div class="mt-1 w-full max-w-[215px]">
-                            <div class="flex justify-between text-[9px] font-bold text-slate-400 mb-0.5">
-                                <span>목표: 1조 원 (조기 퇴사)</span>
-                                <span id="goalPercentText" class="text-amber-300 font-mono-num">0.00%</span>
-                            </div>
-                            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                                <div id="goalProgressBar" class="h-full w-0 bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-300 transition-all duration-150"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 우측: 파동형 실시간 레버리지 배율 (1x ~ 35x) & 예상 익절금 -->
-                    <div class="text-right shrink-0 bg-slate-950/90 px-2.5 py-1.5 rounded-xl border border-fuchsia-500/40">
-                        <div class="text-[9px] text-slate-400 font-bold">스파이크 배율</div>
-                        <div id="leverageText" class="text-xl sm:text-2xl font-black text-cyan-400 font-mono-num leading-none my-0.5">
-                            1x
-                        </div>
-                        <div id="unrealizedProfitText" class="text-[11px] font-extrabold text-emerald-400 font-mono-num">
-                            +0원
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 중단: 실시간 파동 레버리지 웨이브 캔버스 & 미니 호가창 -->
-                <div class="relative flex-1 min-h-0 my-1.5 flex gap-2 overflow-hidden">
-                    <div class="relative flex-1 rounded-2xl bg-slate-950/90 border border-fuchsia-500/30 overflow-hidden">
-                        <canvas id="chartCanvas" class="w-full h-full block"></canvas>
-
-                        <!-- 초기 안내 힌트 -->
-                        <div id="floatingStatus" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none p-2">
-                            <div id="pumpHint" class="text-center px-3 py-2 rounded-2xl bg-slate-900/90 border border-cyan-400/50 backdrop-blur-sm shadow-xl">
-                                <p class="text-xs font-black text-white">👇 꾹 누르면 <span class="text-fuchsia-400">랜덤 스파이크 파동(1x~35x)</span> 시작!</p>
-                                <p class="text-[10px] text-cyan-300 mt-0.5">28x~35x 바늘 피크에서 손을 떼세요!</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 미니 실시간 호가창 -->
-                    <div class="w-20 sm:w-24 rounded-2xl bg-slate-950/90 border border-slate-800/90 p-1.5 flex flex-col justify-between text-[9px] font-mono-num shrink-0">
-                        <div class="text-center text-[9px] font-bold text-slate-400 border-b border-slate-800 pb-0.5">스파이크 호가</div>
-                        <div id="orderbookAsks" class="space-y-0.5 text-amber-300 font-bold">
-                            <div class="flex justify-between px-1 bg-amber-950/40 rounded"><span>35x</span><span>MAX</span></div>
-                            <div class="flex justify-between px-1 bg-fuchsia-950/40 rounded"><span>28x</span><span>피크</span></div>
-                        </div>
-                        <div id="orderbookCurrent" class="my-0.5 py-0.5 px-1 rounded bg-fuchsia-500/20 border border-fuchsia-500/60 text-center font-black text-fuchsia-300 truncate">
-                            1x 대기
-                        </div>
-                        <div id="orderbookBids" class="space-y-0.5 text-rose-400">
-                            <div class="flex justify-between px-1 bg-rose-950/40 rounded"><span>14x</span><span>중간</span></div>
-                            <div class="flex justify-between px-1 bg-rose-950/30 rounded"><span>2x</span><span>저점</span></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- B. 가짜 엑셀 업무 화면 (손을 떼면 즉시 전환되는 위장 화면 - D4 셀 & fx 수식줄에 자산 선명 표시) -->
-            <div id="excelScreen" class="hidden absolute inset-0 bg-white text-slate-900 flex flex-col z-20">
-                <div class="bg-[#107c41] text-white px-3 py-1 flex items-center justify-between text-xs shrink-0">
-                    <div class="flex items-center gap-2 font-bold truncate">
-                        <span class="bg-white text-[#107c41] px-1.5 py-0.5 rounded font-black text-[10px]">X</span>
-                        <span class="truncate">2026_4분기_핵심성과지표.xlsx</span>
-                    </div>
-                    <span class="text-[10px] bg-[#0b5a2f] px-2 py-0.5 rounded font-bold shrink-0">위장 ON 🛡️</span>
-                </div>
-
-                <!-- 수식 입력줄(fx): 현재 평가자산 및 수익률 선명 표기 -->
-                <div class="bg-slate-100 border-b border-slate-300 px-2 py-1 flex items-center gap-1.5 text-[11px] font-mono-num text-slate-800 shrink-0">
-                    <span class="font-black text-[#107c41] bg-emerald-100 px-1.5 py-0.5 rounded">D4</span>
-                    <span class="italic font-bold text-slate-500">fx</span>
-                    <span id="excelFormulaAsset" class="truncate font-extrabold text-emerald-700">=평가자산("100만원", +0%)</span>
-                </div>
-
-                <!-- 엑셀 그리드 (D4 활성 셀에 내 총자산 & 수익률 강조) -->
-                <div class="flex-1 grid grid-cols-4 grid-rows-5 text-[10px] sm:text-[11px] font-mono-num divide-x divide-y divide-slate-300 overflow-hidden">
-                    <div class="bg-slate-200 flex items-center justify-center font-bold text-slate-600">A</div>
-                    <div class="bg-slate-200 flex items-center justify-center font-bold text-slate-600">B</div>
-                    <div class="bg-slate-200 flex items-center justify-center font-bold text-slate-600">C</div>
-                    <div class="bg-emerald-700 flex items-center justify-center font-black text-white">D (자산)</div>
-
-                    <div class="p-1.5 font-bold text-slate-700 bg-slate-50 flex items-center">부서명</div>
-                    <div class="p-1.5 text-slate-600 flex items-center">전략기획팀</div>
-                    <div class="p-1.5 text-slate-600 flex items-center">퇴사목표</div>
-                    <div class="p-1.5 font-extrabold text-slate-900 bg-slate-50 flex items-center justify-end">1조 원</div>
-
-                    <div class="p-1.5 font-bold text-slate-700 bg-slate-50 flex items-center">시작시드</div>
-                    <div class="p-1.5 text-slate-600 flex items-center">1,000,000</div>
-                    <div class="p-1.5 text-slate-600 flex items-center">제한시간</div>
-                    <div class="p-1.5 font-bold text-slate-700 bg-slate-50 flex items-center justify-end">60.0초</div>
-
-                    <!-- D4 하이라이트 셀: 내 현재 자산 & 수익률 -->
-                    <div class="p-1.5 font-bold text-slate-800 bg-emerald-50/70 flex items-center">내 자산</div>
-                    <div class="p-1.5 text-slate-600 flex items-center">실시간</div>
-                    <div class="p-1.5 text-slate-600 flex items-center">수익률</div>
-                    <div id="excelD4Cell" class="p-1 bg-amber-100 ring-2 ring-inset ring-[#107c41] flex flex-col justify-center items-end leading-tight">
-                        <span id="excelD4Asset" class="text-xs sm:text-sm font-black text-slate-950 truncate w-full text-right">100만원</span>
-                        <span id="excelD4Roi" class="text-[9px] font-black text-emerald-700">(+0%)</span>
-                    </div>
-
-                    <div class="p-1.5 font-bold text-slate-700 bg-slate-50 flex items-center">비고</div>
-                    <div class="col-span-3 p-1.5 text-slate-600 flex items-center justify-between">
-                        <span class="truncate">상사 시야 감지 시 버튼에서 손을 떼세요</span>
-                        <span id="excelGoalBadge" class="text-[9px] font-black text-[#107c41] shrink-0 ml-1">목표 0.0%</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- 4. 최하단 고정 액션 Dock 영역 (엄지손가락 최적화) -->
-        <div id="actionDock" class="relative z-20 bg-[#0b0618] border-t-2 border-fuchsia-500/40 px-3 pt-2 safe-bottom shrink-0">
-            <button
-                id="holdBuyBtn"
-                type="button"
-                oncontextmenu="return false;"
-                class="btn-pump touch-action-none w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-fuchsia-600 via-pink-500 to-cyan-500 text-white font-title text-lg sm:text-xl tracking-wider shadow-xl border border-white/30 flex items-center justify-center gap-2 cursor-pointer"
-            >
-                <span id="holdBtnIcon">🔥</span>
-                <span id="holdBtnLabel">꾹 눌러 풀매수 / 떼면 엑셀 위장</span>
-            </button>
-        </div>
-
-        <!-- 5. 시작 / 명예의 전당 모달 -->
-        <div id="startModal" class="absolute inset-0 z-50 bg-[#070410]/95 backdrop-blur-md flex flex-col items-center justify-between p-4 sm:p-5 text-center overflow-y-auto">
-            <div class="w-full flex flex-col items-center my-auto">
-                <div class="inline-block px-3 py-1 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/50 text-fuchsia-300 text-[11px] font-black tracking-widest mb-1.5">
-                    VICE OFFICE 60s
-                </div>
-                <h1 class="font-title text-4xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-fuchsia-300 to-cyan-300 leading-tight">
-                    눈치 단타<br><span class="text-2xl sm:text-3xl text-white">바이스 오피스 60초</span>
-                </h1>
-                <p class="text-xs text-slate-300 mt-1.5 max-w-[330px] leading-relaxed">
-                    시드 <strong class="text-emerald-400">100만 원</strong>으로 시작! <strong class="text-amber-300">60초 안에 1조 원</strong> 달성 시 즉시 <strong class="text-cyan-300">조기 퇴사</strong> 엔딩!
-                </p>
-
-                <!-- 3인 빌런 & 룰 요약 카드 -->
-                <div class="w-full max-w-[360px] mt-3 bg-slate-900/90 border border-fuchsia-500/30 rounded-2xl p-2.5 text-left space-y-1.5 text-[11px]">
-                    <div class="flex items-start gap-2">
-                        <span class="text-sm">👀</span>
-                        <p class="text-slate-200"><strong class="text-cyan-300">김 부장·이 차장·박 과장 3인 감시:</strong> 평소엔 <strong>뒤통수</strong>로 이동하다 <strong>45도 전조(<code>!</code>)</strong> 후 고개를 돌립니다. 눈 마주치기 전에 손을 떼고 엑셀로 위장하세요!</p>
-                    </div>
-                    <div class="flex items-start gap-2">
-                        <span class="text-sm">⚡</span>
-                        <p class="text-slate-200"><strong class="text-fuchsia-300">랜덤 스파이크 파동(1x~35x):</strong> 누를 때마다 파동 시작 시점과 주기가 랜덤하게 바뀌며 28x~35x 정점을 찰나에 찍습니다. 고점 익절로 1조 원을 노리세요!</p>
-                    </div>
-                    <div class="flex items-start gap-2">
-                        <span class="text-sm">📄</span>
-                        <p class="text-slate-200"><strong class="text-rose-400">시말서 3장 누적 시 해고</strong>, 60초 생존 또는 1조 원 달성 시 <strong class="text-amber-300">명예 퇴사</strong>!</p>
-                    </div>
-                </div>
-
-                <!-- 명예의 전당 TOP 5 랭킹 보드 -->
-                <div class="w-full max-w-[360px] mt-3 bg-slate-950/95 border border-amber-400/40 rounded-2xl p-2.5 text-left">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <span class="text-xs font-black text-amber-300">🏆 오피스 명예의 전당 TOP 5</span>
-                        <span class="text-[9px] text-slate-400">동점 시 빠른 달성 우선</span>
-                    </div>
-                    <div id="startLeaderboardList" class="space-y-1 text-[11px] font-mono-num"></div>
-                </div>
-            </div>
-
-            <button id="startGameBtn" type="button" class="btn-pump w-full max-w-[360px] mt-3 py-3.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 via-pink-500 to-cyan-500 text-white font-title text-xl tracking-wider shadow-2xl border border-white/30 cursor-pointer shrink-0">
-                60초 단타 출근하기 🚀
-            </button>
-        </div>
-
-        <!-- 6. 엔딩 결과 모달 ('퇴사' vs '해고' + 신기록 1회 이름 등록 + 명예의 전당 TOP 5) -->
-        <div id="endModal" class="hidden absolute inset-0 z-50 bg-[#070410]/95 backdrop-blur-md flex flex-col items-center justify-between p-4 text-center overflow-y-auto">
-            <div class="w-full max-w-[365px] flex flex-col items-center my-auto space-y-2.5">
-                <!-- 엔딩 배지 & 타이틀 -->
-                <div id="endingStampBadge" class="animate-stamp px-4 py-1 rounded-full text-xs font-black tracking-widest border">
-                    명예 퇴사
-                </div>
-                <h2 id="endTitle" class="font-title text-3xl sm:text-4xl text-white leading-tight">
-                    사직서 수리 완료!
-                </h2>
-                <p id="endSubtitle" class="text-xs text-slate-300 leading-snug">
-                    1조 원을 달성해 김 부장 책상에 사직서를 던졌습니다!
-                </p>
-
-                <!-- 최종 자산 & 달성 소요 시간 요약 박스 -->
-                <div class="w-full bg-slate-900/95 border border-fuchsia-500/40 rounded-2xl p-3 space-y-1.5">
-                    <div class="text-[10px] font-bold text-slate-400">최종 평가 자산 (시작: 100만 원)</div>
-                    <div id="endFinalAsset" class="text-2xl sm:text-3xl font-extrabold text-amber-300 font-mono-num">
-                        1조 원
-                    </div>
-                    <div class="flex justify-center items-center gap-2 text-[11px] font-bold">
-                        <span id="endRoiText" class="text-emerald-400 font-mono-num">+99,999,900%</span>
-                        <span class="text-slate-600">|</span>
-                        <span id="endTimeRecordText" class="text-cyan-300 font-mono-num">60.0초 완주</span>
-                        <span class="text-slate-600">|</span>
-                        <span id="endStrikesText" class="text-rose-400 font-mono-num">시말서 0/3</span>
-                    </div>
-                </div>
-
-                <!-- 신기록 / 랭킹 등록 폼 (한 판당 1회만 입력 가능) -->
-                <div id="recordRegisterBox" class="hidden w-full bg-amber-950/40 border border-amber-400/60 rounded-2xl p-2.5 text-left">
-                    <div id="recordRegisterHeader" class="text-[11px] font-black text-amber-300 mb-1.5">
-                        👑 NEW RECORD! 명예의 전당 이름 등록 (1회 제한)
-                    </div>
-                    <div class="flex gap-1.5">
-                        <input
-                            id="playerNameInput"
-                            type="text"
-                            maxlength="12"
-                            placeholder="이름/닉네임 입력 (최대 12자)"
-                            class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-amber-400/50 text-white text-xs font-bold focus:outline-none focus:border-cyan-400 select-text"
-                        />
-                        <button
-                            id="saveRecordBtn"
-                            type="button"
-                            class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shrink-0 cursor-pointer transition"
-                        >
-                            등록
-                        </button>
-                    </div>
-                    <p id="recordRegisterStatus" class="text-[10px] text-amber-200/80 mt-1">
-                        * 이번 판에서 등록을 완료하면 이름이 고정됩니다.
-                    </p>
-                </div>
-
-                <!-- 결과 화면 명예의 전당 TOP 5 -->
-                <div class="w-full bg-slate-950/95 border border-slate-800 rounded-2xl p-2.5 text-left">
-                    <div class="text-[11px] font-black text-cyan-300 mb-1">🏆 명예의 전당 TOP 5</div>
-                    <div id="endLeaderboardList" class="space-y-1 text-[10px] sm:text-[11px] font-mono-num"></div>
-                </div>
-            </div>
-
-            <!-- 하단 공유 & 재도전 버튼 -->
-            <div class="w-full max-w-[365px] flex gap-2 mt-3 shrink-0">
-                <button id="shareResultBtn" type="button" class="flex-1 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-cyan-400/50 text-cyan-300 font-black text-xs sm:text-sm cursor-pointer transition">
-                    📋 단톡방 기록 복사
-                </button>
-                <button id="restartGameBtn" type="button" class="flex-[1.3] py-3 rounded-2xl bg-gradient-to-r from-fuchsia-600 via-pink-500 to-cyan-500 text-white font-title text-base sm:text-lg tracking-wider shadow-xl cursor-pointer transition">
-                    다시 도전하기 ↻
-                </button>
-            </div>
-        </div>
-
-        <!-- 토스트 알림 배너 -->
-        <div id="toastBanner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-slate-900/95 border border-cyan-400 text-cyan-200 text-xs font-black shadow-2xl pointer-events-none">
-            복사 완료!
-        </div>
+    <div class="hud">
+      <div class="badge">SCORE <span id="score">0</span></div>
+      <div class="badge">SPEED <span id="speed">120</span> km/h</div>
+      <div class="badge">BEST <span id="best">0</span></div>
     </div>
 
-    <script>
-        (function () {
-            "use strict";
-
-            // =========================================================================
-            // 1. 상수 및 게임 밸런스 설정 (100만 원 -> 최대 1조 원 조기 퇴사)
-            // =========================================================================
-            const INITIAL_SEED = 1_000_000;              // 100만 원 시작
-            const TARGET_RESIGN_ASSET = 1_000_000_000_000; // 1조 원 달성 시 즉시 조기 퇴사
-            const GAME_DURATION = 60.0;                   // 60초 타임어택
-            const MAX_STRIKES = 3;                        // 시말서 3장 누적 시 해고
-            const MIN_LEVERAGE = 1;
-            const MAX_LEVERAGE = 35;
-
-            // 모바일/인앱 브라우저 안전한 스토리지 폴백
-            const memoryStorage = {};
-            const safeStorage = {
-                getItem(key) {
-                    try {
-                        return window.localStorage.getItem(key);
-                    } catch (_) {
-                        return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
-                    }
-                },
-                setItem(key, val) {
-                    try {
-                        window.localStorage.setItem(key, val);
-                    } catch (_) {
-                        memoryStorage[key] = String(val);
-                    }
-                }
-            };
-
-            const STORAGE_KEY_LEADERBOARD = "vice_office_60s_leaderboard_v17";
-
-            const DEFAULT_LEADERBOARD = [
-                { id: "seed-1", name: "여의도불나방", asset: 420_000_000_000, elapsedSec: 54.8, ending: "RESIGN", isPlayer: false },
-                { id: "seed-2", name: "한강뷰대기자", asset: 85_000_000_000, elapsedSec: 60.0, ending: "RESIGN", isPlayer: false },
-                { id: "seed-3", name: "스파이크장인", asset: 14_500_000_000, elapsedSec: 60.0, ending: "RESIGN", isPlayer: false },
-                { id: "seed-4", name: "엑셀은거들뿐", asset: 1_850_000_000, elapsedSec: 60.0, ending: "RESIGN", isPlayer: false },
-                { id: "seed-5", name: "시말서수집가", asset: 120_000_000, elapsedSec: 41.2, ending: "FIRED", isPlayer: false }
-            ];
-
-            const STOCK_TICKERS = [
-                "📈 칼퇴기원홀딩스",
-                "🚀 야근면제바이오",
-                "💎 연봉협상로보틱스",
-                "⚡ 사직서즉시제약",
-                "🔥 주4일제에너지"
-            ];
-
-            const NEWS_ITEMS = [
-                "[속보] 시드머니 100만 원 개장! 60초 안에 1조 원 달성 시 즉시 사직서 수리!",
-                "[경보] 김 부장·이 차장·박 과장 3인 순찰 중! 뒤통수일 때만 안전, 45도 전조 '!' 주의!",
-                "[단타팁] 버튼을 누를 때마다 파동 시작 시점이 랜덤하게 바뀝니다! 28x~35x 정점을 노리세요!",
-                "[위장술] 버튼에서 손을 떼면 0.01초 만에 엑셀(D4 셀) 업무 화면으로 위장합니다!"
-            ];
-
-            // =========================================================================
-            // 2. Web Audio API 프로시저럴 사운드 & 모바일 햅틱 헬퍼
-            // =========================================================================
-            const SoundFX = {
-                ctx: null,
-                muted: false,
-                ensureContext() {
-                    if (this.muted) return null;
-                    try {
-                        if (!this.ctx) {
-                            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                            if (AudioCtx) {
-                                this.ctx = new AudioCtx();
-                            }
-                        }
-                        if (this.ctx && this.ctx.state === "suspended") {
-                            this.ctx.resume().catch(() => {});
-                        }
-                        return this.ctx;
-                    } catch (_) {
-                        return null;
-                    }
-                },
-                playTone(freq, duration, type = "sine", gainVal = 0.08, slideTo = null) {
-                    const ctx = this.ensureContext();
-                    if (!ctx) return;
-                    try {
-                        const now = ctx.currentTime;
-                        const osc = ctx.createOscillator();
-                        const gain = ctx.createGain();
-                        osc.type = type;
-                        osc.frequency.setValueAtTime(freq, now);
-                        if (slideTo) {
-                            osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + duration);
-                        }
-                        gain.gain.setValueAtTime(gainVal, now);
-                        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-                        osc.connect(gain);
-                        gain.connect(ctx.destination);
-                        osc.start(now);
-                        osc.stop(now + duration);
-                    } catch (_) {}
-                },
-                warnBeep() {
-                    this.playTone(880, 0.11, "triangle", 0.09, 1180);
-                },
-                profitCash(isPeak) {
-                    if (isPeak) {
-                        this.playTone(660, 0.12, "sine", 0.11, 990);
-                        setTimeout(() => this.playTone(1046, 0.22, "triangle", 0.12, 1318), 75);
-                    } else {
-                        this.playTone(520, 0.12, "sine", 0.08, 760);
-                    }
-                },
-                caughtAlarm() {
-                    this.playTone(220, 0.28, "sawtooth", 0.14, 110);
-                    setTimeout(() => this.playTone(165, 0.32, "square", 0.11, 85), 110);
-                    try {
-                        if (navigator.vibrate) navigator.vibrate([90, 50, 120]);
-                    } catch (_) {}
-                },
-                resignFanfare() {
-                    const notes = [523.25, 659.25, 783.99, 1046.5];
-                    notes.forEach((n, idx) => {
-                        setTimeout(() => this.playTone(n, 0.22, "triangle", 0.11), idx * 90);
-                    });
-                }
-            };
-
-            // =========================================================================
-            // 3. DOM 엘리먼트 참조
-            // =========================================================================
-            const el = {
-                gameWrapper: document.getElementById("gameWrapper"),
-                visualAlertEdge: document.getElementById("visualAlertEdge"),
-                peakSnipeOverlay: document.getElementById("peakSnipeOverlay"),
-                caughtFlashOverlay: document.getElementById("caughtFlashOverlay"),
-                caughtSubText: document.getElementById("caughtSubText"),
-
-                timerText: document.getElementById("timerText"),
-                corpRankBadge: document.getElementById("corpRankBadge"),
-                bestRecordBadge: document.getElementById("bestRecordBadge"),
-                strikes: [
-                    document.getElementById("strike1"),
-                    document.getElementById("strike2"),
-                    document.getElementById("strike3")
-                ],
-                muteBtn: document.getElementById("muteBtn"),
-
-                bossCanvas: document.getElementById("bossCanvas"),
-                bossSpeech: document.getElementById("bossSpeech"),
-                bossStatusLabel: document.getElementById("bossStatusLabel"),
-                suspicionPercent: document.getElementById("suspicionPercent"),
-                suspicionBar: document.getElementById("suspicionBar"),
-
-                newsTickerText: document.getElementById("newsTickerText"),
-
-                tradingScreen: document.getElementById("tradingScreen"),
-                excelScreen: document.getElementById("excelScreen"),
-                stockTickerName: document.getElementById("stockTickerName"),
-                feverBadge: document.getElementById("feverBadge"),
-                totalBalanceText: document.getElementById("totalBalanceText"),
-                roiBadge: document.getElementById("roiBadge"),
-                goalPercentText: document.getElementById("goalPercentText"),
-                goalProgressBar: document.getElementById("goalProgressBar"),
-                leverageText: document.getElementById("leverageText"),
-                unrealizedProfitText: document.getElementById("unrealizedProfitText"),
-                chartCanvas: document.getElementById("chartCanvas"),
-                floatingStatus: document.getElementById("floatingStatus"),
-                orderbookCurrent: document.getElementById("orderbookCurrent"),
-
-                excelFormulaAsset: document.getElementById("excelFormulaAsset"),
-                excelD4Asset: document.getElementById("excelD4Asset"),
-                excelD4Roi: document.getElementById("excelD4Roi"),
-                excelGoalBadge: document.getElementById("excelGoalBadge"),
-
-                holdBuyBtn: document.getElementById("holdBuyBtn"),
-                holdBtnIcon: document.getElementById("holdBtnIcon"),
-                holdBtnLabel: document.getElementById("holdBtnLabel"),
-
-                startModal: document.getElementById("startModal"),
-                startLeaderboardList: document.getElementById("startLeaderboardList"),
-                startGameBtn: document.getElementById("startGameBtn"),
-
-                endModal: document.getElementById("endModal"),
-                endingStampBadge: document.getElementById("endingStampBadge"),
-                endTitle: document.getElementById("endTitle"),
-                endSubtitle: document.getElementById("endSubtitle"),
-                endFinalAsset: document.getElementById("endFinalAsset"),
-                endRoiText: document.getElementById("endRoiText"),
-                endTimeRecordText: document.getElementById("endTimeRecordText"),
-                endStrikesText: document.getElementById("endStrikesText"),
-                recordRegisterBox: document.getElementById("recordRegisterBox"),
-                recordRegisterHeader: document.getElementById("recordRegisterHeader"),
-                playerNameInput: document.getElementById("playerNameInput"),
-                saveRecordBtn: document.getElementById("saveRecordBtn"),
-                recordRegisterStatus: document.getElementById("recordRegisterStatus"),
-                endLeaderboardList: document.getElementById("endLeaderboardList"),
-                shareResultBtn: document.getElementById("shareResultBtn"),
-                restartGameBtn: document.getElementById("restartGameBtn"),
-                toastBanner: document.getElementById("toastBanner")
-            };
-
-            const bossCtx = el.bossCanvas.getContext("2d");
-            const chartCtx = el.chartCanvas.getContext("2d");
-
-            // =========================================================================
-            // 4. 금액 포맷 & 랭킹(TOP 5) 관리
-            // =========================================================================
-            function formatKRW(amount) {
-                const absVal = Math.abs(amount);
-                if (absVal >= 1_000_000_000_000) {
-                    const jo = amount / 1_000_000_000_000;
-                    return (jo >= 10 ? jo.toFixed(1) : jo.toFixed(2)) + "조 원";
-                }
-                if (absVal >= 100_000_000) {
-                    const eok = amount / 100_000_000;
-                    return (eok >= 100 ? eok.toFixed(0) : eok.toFixed(1)) + "억 원";
-                }
-                if (absVal >= 10_000) {
-                    const man = Math.round(amount / 10_000);
-                    return man.toLocaleString("ko-KR") + "만 원";
-                }
-                return Math.round(amount).toLocaleString("ko-KR") + "원";
-            }
-
-            function getCorporateRank(asset) {
-                if (asset >= 1_000_000_000_000) return "퇴사 완료 (1조)";
-                if (asset >= 100_000_000_000) return "사장급 자산가";
-                if (asset >= 10_000_000_000) return "이사 대우";
-                if (asset >= 1_000_000_000) return "부장급 자산가";
-                if (asset >= 100_000_000) return "과장급 단타러";
-                if (asset >= 10_000_000) return "대리 승진";
-                return "수습 인턴";
-            }
-
-            function sortLeaderboard(list) {
-                return [...list].sort((a, b) => {
-                    if (b.asset !== a.asset) return b.asset - a.asset;
-                    return (a.elapsedSec || GAME_DURATION) - (b.elapsedSec || GAME_DURATION);
-                }).slice(0, 5);
-            }
-
-            function loadLeaderboard() {
-                try {
-                    const raw = safeStorage.getItem(STORAGE_KEY_LEADERBOARD);
-                    if (!raw) return sortLeaderboard(DEFAULT_LEADERBOARD);
-                    const parsed = JSON.parse(raw);
-                    if (!Array.isArray(parsed) || parsed.length === 0) {
-                        return sortLeaderboard(DEFAULT_LEADERBOARD);
-                    }
-                    return sortLeaderboard(parsed);
-                } catch (_) {
-                    return sortLeaderboard(DEFAULT_LEADERBOARD);
-                }
-            }
-
-            let leaderboard = loadLeaderboard();
-
-            function saveLeaderboard() {
-                leaderboard = sortLeaderboard(leaderboard);
-                safeStorage.setItem(STORAGE_KEY_LEADERBOARD, JSON.stringify(leaderboard));
-            }
-
-            function showToast(msg) {
-                el.toastBanner.textContent = msg;
-                el.toastBanner.classList.remove("hidden");
-                clearTimeout(showToast._timer);
-                showToast._timer = setTimeout(() => {
-                    el.toastBanner.classList.add("hidden");
-                }, 1800);
-            }
-
-            function renderLeaderboardBoards() {
-                const buildRows = (container) => {
-                    container.innerHTML = leaderboard.map((entry, idx) => {
-                        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}.`;
-                        const tag = entry.ending === "RESIGN"
-                            ? `<span class="text-emerald-400 font-black">[퇴사 ${Number(entry.elapsedSec || 60).toFixed(1)}s]</span>`
-                            : `<span class="text-rose-400 font-black">[해고]</span>`;
-                        const highlightClass = entry.isPlayer
-                            ? "bg-fuchsia-950/50 border border-fuchsia-400/50 text-white"
-                            : "bg-slate-900/70 text-slate-200";
-                        return `
-                            <div class="flex items-center justify-between px-2 py-1 rounded-lg ${highlightClass}">
-                                <div class="flex items-center gap-1.5 min-w-0">
-                                    <span class="shrink-0">${medal}</span>
-                                    <span class="font-bold truncate">${escapeHtml(entry.name)}</span>
-                                    ${tag}
-                                </div>
-                                <span class="font-extrabold text-amber-300 ml-2 shrink-0">${formatKRW(entry.asset)}</span>
-                            </div>
-                        `;
-                    }).join("");
-                };
-
-                buildRows(el.startLeaderboardList);
-                buildRows(el.endLeaderboardList);
-                const topAsset = leaderboard.length > 0 ? leaderboard[0].asset : INITIAL_SEED;
-                el.bestRecordBadge.textContent = formatKRW(topAsset);
-            }
-
-            function escapeHtml(str) {
-                return String(str)
-                    .replace(/&/g, "&amp;")
-                    .replace(/</g, "&lt;")
-                    .replace(/>/g, "&gt;")
-                    .replace(/"/g, "&quot;");
-            }
-
-            // =========================================================================
-            // 5. 게임 상태 & 3인 빌런(김 부장·이 차장·박 과장) 상태 머신
-            // =========================================================================
-            const state = {
-                phase: "START", // START | PLAYING | ENDED
-                timeLeft: GAME_DURATION,
-                elapsedSec: 0,
-                asset: INITIAL_SEED,
-                strikes: 0,
-                isHolding: false,
-                holdDuration: 0,
-                wavePhase: 0,
-                // 버튼을 누를 때마다 파동 시작 시점(위상·파동 조합)을 무작위로 생성
-                waveStartPhase: Math.random() * Math.PI * 2,
-                waveHarmonicOffset: Math.random() * Math.PI * 2,
-                waveFreqScale: 0.85 + Math.random() * 0.45,
-                currentLeverage: MIN_LEVERAGE,
-                snipeStreak: 0,
-                feverTimer: 0,
-                caughtCooldown: 0,
-                lastResult: null,
-                hasRegisteredCurrentRun: false, // 한 판당 이름 등록 1회 제한 플래그
-                eligibleForRegister: false
-            };
-
-            function randomizeWavePattern() {
-                state.waveStartPhase = Math.random() * Math.PI * 2;
-                state.waveHarmonicOffset = Math.random() * Math.PI * 2;
-                state.waveFreqScale = 0.85 + Math.random() * 0.45;
-            }
-
-            function createVillains() {
-                return [
-                    {
-                        id: "kim",
-                        name: "김 부장",
-                        role: "광역 감시 & 훼이크",
-                        xNorm: 0.24,
-                        dir: 1,
-                        speedNorm: 0.085,
-                        mode: "BACK",
-                        modeTimer: 2.4,
-                        warnDuration: 0.42,
-                        coneAngle: 0.56,
-                        coneRange: 155,
-                        lines: [
-                            "어이 김대리, 요즘 표정이 왜 그래?",
-                            "4분기 실적표 다 정리됐지?",
-                            "자리에 앉아서 딴짓하는 건 아니겠지?"
-                        ]
-                    },
-                    {
-                        id: "lee",
-                        name: "이 차장",
-                        role: "불규칙 턴 & 예리한 전조",
-                        xNorm: 0.52,
-                        dir: -1,
-                        speedNorm: 0.115,
-                        mode: "BACK",
-                        modeTimer: 1.9,
-                        warnDuration: 0.42,
-                        coneAngle: 0.46,
-                        coneRange: 145,
-                        lines: [
-                            "김대리, 방금 화면 깜빡였는데?",
-                            "보고서 수식 오류 없는지 다시 봐.",
-                            "근무 시간 집중도 체크 중이야."
-                        ]
-                    },
-                    {
-                        id: "park",
-                        name: "박 과장",
-                        role: "기습 스나이퍼 시야",
-                        xNorm: 0.79,
-                        dir: -1,
-                        speedNorm: 0.145,
-                        mode: "BACK",
-                        modeTimer: 1.6,
-                        warnDuration: 0.42,
-                        coneAngle: 0.36,
-                        coneRange: 165,
-                        lines: [
-                            "어? 김대리 지금 뭘 그렇게 열심히 봐?",
-                            "차트 소리 들린 것 같은데 기분 탓인가?",
-                            "결재 올리기 전에 한 번 더 확인해!"
-                        ]
-                    }
-                ];
-            }
-
-            let villains = createVillains();
-
-            // =========================================================================
-            // 6. 날카로운 피크 스파이크 레버리지 파동 (1x ~ 35x, 시작 위상 랜덤)
-            // =========================================================================
-            function computeSpikeLeverage(phase, holdSec) {
-                // 버튼 누를 때마다 달라지는 랜덤 시작 위상(waveStartPhase)과 하모닉 조합 적용
-                const p = state.waveStartPhase + phase * state.waveFreqScale;
-                const rawSin = Math.abs(Math.sin(p));
-                const harmonicSin = Math.abs(Math.sin(p * 1.63 + state.waveHarmonicOffset));
-                const blended = rawSin * 0.72 + harmonicSin * 0.28;
-                const sharpPeak = Math.pow(blended, 6.2); // 28x~35x 피크 구간을 뾰족하고 짧게 형성
-                const microJitter = 0.025 * Math.sin(p * 3.7 + holdSec * 12);
-                const normalized = Math.max(0, Math.min(1, sharpPeak + microJitter));
-                const lev = MIN_LEVERAGE + (MAX_LEVERAGE - MIN_LEVERAGE) * normalized;
-                return Number(lev.toFixed(1));
-            }
-
-            function settleTradeOnRelease() {
-                if (!state.isHolding) return;
-                state.isHolding = false;
-                el.holdBuyBtn.classList.remove("holding");
-
-                const lev = state.currentLeverage;
-                const isPeakSnipe = lev >= 28.0;
-
-                const feverMult = state.feverTimer > 0 ? 1.5 : 1.0;
-                const peakBonusMult = isPeakSnipe ? 1.35 : 1.0;
-                const gainRatio = Math.pow(lev / 16.5, 1.55) * 0.82 * feverMult * peakBonusMult;
-                const profit = Math.max(10_000, Math.round(state.asset * gainRatio));
-
-                state.asset = Math.min(TARGET_RESIGN_ASSET, state.asset + profit);
-                state.holdDuration = 0;
-                state.currentLeverage = MIN_LEVERAGE;
-
-                SoundFX.profitCash(isPeakSnipe);
-
-                if (isPeakSnipe) {
-                    state.snipeStreak += 1;
-                    if (state.snipeStreak >= 2) {
-                        state.feverTimer = 5.0;
-                    }
-                    el.peakSnipeOverlay.classList.remove("hidden");
-                    clearTimeout(settleTradeOnRelease._snipeTimer);
-                    settleTradeOnRelease._snipeTimer = setTimeout(() => {
-                        el.peakSnipeOverlay.classList.add("hidden");
-                    }, 760);
-                } else {
-                    state.snipeStreak = 0;
-                }
-
-                syncScreenVisibility();
-                updateAssetUI();
-
-                if (state.asset >= TARGET_RESIGN_ASSET) {
-                    finishGame("RESIGN", "1조 원 달성! 즉시 사직서를 던졌습니다!");
-                }
-            }
-
-            function triggerCaught(villain) {
-                if (state.phase !== "PLAYING" || state.caughtCooldown > 0) return;
-
-                state.isHolding = false;
-                state.holdDuration = 0;
-                state.currentLeverage = MIN_LEVERAGE;
-                state.strikes += 1;
-                state.caughtCooldown = 1.05;
-                state.snipeStreak = 0;
-
-                state.asset = Math.max(INITIAL_SEED, Math.round(state.asset * 0.65));
-
-                SoundFX.caughtAlarm();
-                updateStrikesUI();
-                updateAssetUI();
-                syncScreenVisibility();
-
-                el.gameWrapper.classList.remove("animate-shake");
-                void el.gameWrapper.offsetWidth;
-                el.gameWrapper.classList.add("animate-shake");
-
-                el.caughtSubText.textContent = `${villain.name}에게 적발! (시말서 ${state.strikes}/${MAX_STRIKES}장)`;
-                el.caughtFlashOverlay.classList.remove("hidden");
-                el.bossSpeech.textContent = `"${villain.lines[state.strikes % villain.lines.length]}"`;
-                el.bossSpeech.classList.remove("opacity-0");
-
-                setTimeout(() => {
-                    el.caughtFlashOverlay.classList.add("hidden");
-                }, 780);
-
-                if (state.strikes >= MAX_STRIKES) {
-                    setTimeout(() => {
-                        if (state.phase === "PLAYING") {
-                            finishGame("FIRED", `시말서 ${MAX_STRIKES}장 누적! 권고사직 통보를 받았습니다.`);
-                        }
-                    }, 520);
-                }
-            }
-
-            // =========================================================================
-            // 7. 반실사(Semi-Realistic) 3인 빌런 캔버스 렌더링 (뒤통수 -> 45도 전조 -> 정면)
-            // =========================================================================
-            function resizeCanvases() {
-                const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-                const bRect = el.bossCanvas.getBoundingClientRect();
-                if (bRect.width > 0 && bRect.height > 0) {
-                    el.bossCanvas.width = Math.round(bRect.width * dpr);
-                    el.bossCanvas.height = Math.round(bRect.height * dpr);
-                    bossCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                }
-
-                const cRect = el.chartCanvas.getBoundingClientRect();
-                if (cRect.width > 0 && cRect.height > 0) {
-                    el.chartCanvas.width = Math.round(cRect.width * dpr);
-                    el.chartCanvas.height = Math.round(cRect.height * dpr);
-                    chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                }
-            }
-
-            function drawOfficeBackground(ctx, w, h) {
-                const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
-                bgGrad.addColorStop(0, "#090f24");
-                bgGrad.addColorStop(0.62, "#131833");
-                bgGrad.addColorStop(1, "#090b14");
-                ctx.fillStyle = bgGrad;
-                ctx.fillRect(0, 0, w, h);
-
-                ctx.fillStyle = "#060914";
-                const buildings = [0.04, 0.15, 0.28, 0.42, 0.56, 0.71, 0.85];
-                buildings.forEach((bx, i) => {
-                    const bw = w * 0.11;
-                    const bh = h * (0.28 + ((i * 19) % 24) / 100);
-                    ctx.fillRect(w * bx, h * 0.58 - bh, bw, bh);
-                });
-
-                ctx.strokeStyle = "rgba(34, 211, 238, 0.18)";
-                ctx.lineWidth = 1.5;
-                ctx.beginPath();
-                ctx.moveTo(0, h * 0.58);
-                ctx.lineTo(w, h * 0.58);
-                ctx.stroke();
-
-                const floorGrad = ctx.createLinearGradient(0, h * 0.58, 0, h);
-                floorGrad.addColorStop(0, "#191f36");
-                floorGrad.addColorStop(1, "#0b0e1a");
-                ctx.fillStyle = floorGrad;
-                ctx.fillRect(0, h * 0.58, w, h * 0.42);
-            }
-
-            function drawSemiRealisticVillain(ctx, v, w, h, timeSec) {
-                const cx = w * v.xNorm;
-                const floorY = h * 0.73;
-                const walkBob = Math.abs(Math.sin(timeSec * 8 + v.xNorm * 20)) * 3.5;
-                const y = floorY - walkBob;
-
-                if (v.mode === "LOOKING") {
-                    const coneGrad = ctx.createRadialGradient(cx, y - 24, 6, cx, y + 26, v.coneRange);
-                    coneGrad.addColorStop(0, "rgba(244, 63, 94, 0.52)");
-                    coneGrad.addColorStop(0.65, "rgba(244, 63, 94, 0.22)");
-                    coneGrad.addColorStop(1, "rgba(244, 63, 94, 0)");
-                    ctx.fillStyle = coneGrad;
-                    ctx.beginPath();
-                    ctx.moveTo(cx, y - 24);
-                    ctx.arc(cx, y - 24, v.coneRange, Math.PI * 0.5 - v.coneAngle, Math.PI * 0.5 + v.coneAngle);
-                    ctx.closePath();
-                    ctx.fill();
-                }
-
-                ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
-                ctx.beginPath();
-                ctx.ellipse(cx, floorY + 6, 24, 6, 0, 0, Math.PI * 2);
-                ctx.fill();
-
-                const suitMap = {
-                    kim: { main: "#1e293b", shadow: "#0f172a", skin: "#e6b89c", hair: "#334155" },
-                    lee: { main: "#27272a", shadow: "#18181b", skin: "#ecc3a8", hair: "#1e1b4b" },
-                    park: { main: "#172554", shadow: "#0f172a", skin: "#e2b092", hair: "#090d16" }
-                };
-                const pal = suitMap[v.id] || suitMap.kim;
-
-                const bodyGrad = ctx.createLinearGradient(cx - 24, y - 34, cx + 24, y + 6);
-                bodyGrad.addColorStop(0, pal.main);
-                bodyGrad.addColorStop(1, pal.shadow);
-                ctx.fillStyle = bodyGrad;
-                ctx.beginPath();
-                ctx.moveTo(cx - 23, y + 5);
-                ctx.quadraticCurveTo(cx - 25, y - 28, cx - 10, y - 33);
-                ctx.lineTo(cx + 10, y - 33);
-                ctx.quadraticCurveTo(cx + 25, y - 28, cx + 23, y + 5);
-                ctx.closePath();
-                ctx.fill();
-
-                ctx.strokeStyle = v.mode === "LOOKING"
-                    ? "rgba(244, 63, 94, 0.85)"
-                    : "rgba(34, 211, 238, 0.28)";
-                ctx.lineWidth = 1.4;
-                ctx.stroke();
-
-                const headY = y - 47;
-                const turnAmount = v.mode === "BACK" ? 0 : (v.mode === "TURN_WARN" ? 0.52 : 1.0);
-                const headTilt = v.mode === "TURN_WARN" ? v.dir * 0.14 : 0;
-
-                ctx.save();
-                ctx.translate(cx, headY);
-                ctx.rotate(headTilt);
-
-                const skinGrad = ctx.createRadialGradient(-4, -5, 2, 0, 0, 17);
-                skinGrad.addColorStop(0, pal.skin);
-                skinGrad.addColorStop(1, "#b88265");
-                ctx.fillStyle = skinGrad;
-                ctx.beginPath();
-                ctx.ellipse(0, 0, 13.5, 15.5, 0, 0, Math.PI * 2);
-                ctx.fill();
-
-                if (turnAmount < 0.35) {
-                    ctx.fillStyle = pal.hair;
-                    ctx.beginPath();
-                    ctx.ellipse(0, -1, 14.2, 16, 0, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    if (v.id === "kim") {
-                        ctx.strokeStyle = "#cbd5e1";
-                        ctx.lineWidth = 1.4;
-                        ctx.beginPath();
-                        ctx.moveTo(-8, -8);
-                        ctx.lineTo(7, -10);
-                        ctx.stroke();
-                    }
-                } else {
-                    const offsetX = turnAmount < 0.8 ? v.dir * 3.5 : 0;
-
-                    ctx.fillStyle = pal.hair;
-                    ctx.beginPath();
-                    ctx.arc(0, -3, 14.5, Math.PI * 0.95, Math.PI * 2.05);
-                    ctx.quadraticCurveTo(13, -12, 0, -16);
-                    ctx.quadraticCurveTo(-13, -12, -14, -3);
-                    ctx.fill();
-
-                    const eyeY = -1;
-                    const browLift = v.mode === "LOOKING" ? -3.5 : -2.2;
-
-                    if (turnAmount >= 0.8) {
-                        [-5, 5].forEach((ex) => {
-                            ctx.fillStyle = "#ffffff";
-                            ctx.beginPath();
-                            ctx.ellipse(ex + offsetX, eyeY, 3.2, v.mode === "LOOKING" ? 2.6 : 1.9, 0, 0, Math.PI * 2);
-                            ctx.fill();
-
-                            ctx.fillStyle = v.mode === "LOOKING" ? "#e11d48" : "#0f172a";
-                            ctx.beginPath();
-                            ctx.arc(ex + offsetX, eyeY, 1.5, 0, Math.PI * 2);
-                            ctx.fill();
-
-                            ctx.strokeStyle = pal.hair;
-                            ctx.lineWidth = 2;
-                            ctx.beginPath();
-                            ctx.moveTo(ex + offsetX - 3.5, eyeY + browLift - (ex < 0 && v.mode === "LOOKING" ? 1.5 : 0));
-                            ctx.lineTo(ex + offsetX + 3.5, eyeY + browLift - (ex > 0 && v.mode === "LOOKING" ? 1.5 : 0));
-                            ctx.stroke();
-                        });
-
-                        if (v.id === "kim" || v.id === "lee") {
-                            ctx.strokeStyle = v.id === "lee" ? "#090d16" : "#f8fafc";
-                            ctx.lineWidth = v.id === "lee" ? 2.2 : 1.2;
-                            ctx.strokeRect(-9.5 + offsetX, eyeY - 3.2, 7.5, 6.2);
-                            ctx.strokeRect(2 + offsetX, eyeY - 3.2, 7.5, 6.2);
-
-                            if (v.mode === "LOOKING") {
-                                ctx.strokeStyle = "rgba(255,255,255,0.9)";
-                                ctx.lineWidth = 1.3;
-                                ctx.beginPath();
-                                ctx.moveTo(-8 + offsetX, eyeY - 2);
-                                ctx.lineTo(-4 + offsetX, eyeY + 2);
-                                ctx.stroke();
-                            }
-                        }
-                    } else {
-                        const ex = v.dir * 5;
-                        ctx.fillStyle = "#ffffff";
-                        ctx.beginPath();
-                        ctx.ellipse(ex, eyeY, 3, 2.2, 0, 0, Math.PI * 2);
-                        ctx.fill();
-                        ctx.fillStyle = "#f59e0b";
-                        ctx.beginPath();
-                        ctx.arc(ex + v.dir * 0.8, eyeY, 1.5, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-
-                    ctx.strokeStyle = "#7f1d1d";
-                    ctx.lineWidth = 1.6;
-                    ctx.beginPath();
-                    if (v.mode === "LOOKING") {
-                        ctx.moveTo(-4 + offsetX, 7);
-                        ctx.lineTo(4 + offsetX, 6);
-                    } else {
-                        ctx.moveTo(-3 + offsetX, 7);
-                        ctx.lineTo(3 + offsetX, 7);
-                    }
-                    ctx.stroke();
-                }
-
-                ctx.restore();
-
-                if (v.mode === "TURN_WARN") {
-                    ctx.fillStyle = "#f59e0b";
-                    ctx.beginPath();
-                    ctx.arc(cx, headY - 27, 11, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.fillStyle = "#090d1a";
-                    ctx.font = "900 14px 'Noto Sans KR', sans-serif";
-                    ctx.textAlign = "center";
-                    ctx.textBaseline = "middle";
-                    ctx.fillText("!", cx, headY - 26.5);
-                } else if (v.mode === "LOOKING") {
-                    ctx.fillStyle = "#e11d48";
-                    ctx.beginPath();
-                    ctx.roundRect(cx - 22, headY - 35, 44, 15, 7);
-                    ctx.fill();
-                    ctx.fillStyle = "#ffffff";
-                    ctx.font = "900 9px 'Noto Sans KR', sans-serif";
-                    ctx.textAlign = "center";
-                    ctx.textBaseline = "middle";
-                    ctx.fillText("감시중", cx, headY - 27);
-                }
-
-                ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-                ctx.beginPath();
-                ctx.roundRect(cx - 26, floorY + 8, 52, 14, 5);
-                ctx.fill();
-                ctx.fillStyle = "#e2e8f0";
-                ctx.font = "700 9px 'Noto Sans KR', sans-serif";
-                ctx.textAlign = "center";
-                ctx.textBaseline = "middle";
-                ctx.fillText(v.name, cx, floorY + 15);
-            }
-
-            // =========================================================================
-            // 8. 파동형 레버리지 차트 렌더링 (1x ~ 35x)
-            // =========================================================================
-            function drawLeverageChart(ctx, w, h) {
-                ctx.clearRect(0, 0, w, h);
-
-                const peakTopY = h * 0.08;
-                const peakBotY = h * 0.28;
-                ctx.fillStyle = "rgba(251, 191, 36, 0.09)";
-                ctx.fillRect(0, peakTopY, w, peakBotY - peakTopY);
-
-                ctx.strokeStyle = "rgba(251, 191, 36, 0.35)";
-                ctx.setLineDash([4, 4]);
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(0, peakBotY);
-                ctx.lineTo(w, peakBotY);
-                ctx.stroke();
-                ctx.setLineDash([]);
-
-                ctx.fillStyle = "rgba(251, 191, 36, 0.7)";
-                ctx.font = "700 9px 'JetBrains Mono', monospace";
-                ctx.fillText("28x+ PEAK ZONE", 6, peakBotY - 3);
-
-                const samples = 72;
-                ctx.beginPath();
-                for (let i = 0; i <= samples; i++) {
-                    const tRatio = i / samples;
-                    const x = tRatio * w;
-                    const samplePhase = state.wavePhase - (1 - tRatio) * 5.2;
-                    const lev = computeSpikeLeverage(samplePhase, state.holdDuration);
-                    const yNorm = (lev - MIN_LEVERAGE) / (MAX_LEVERAGE - MIN_LEVERAGE);
-                    const y = h - 10 - yNorm * (h - 22);
-                    if (i === 0) ctx.moveTo(x, y);
-                    else ctx.lineTo(x, y);
-                }
-
-                const lineGrad = ctx.createLinearGradient(0, h, 0, 0);
-                lineGrad.addColorStop(0, "#22d3ee");
-                lineGrad.addColorStop(0.65, "#ec4899");
-                lineGrad.addColorStop(1, "#fbbf24");
-
-                ctx.strokeStyle = lineGrad;
-                ctx.lineWidth = state.isHolding ? 3 : 2;
-                ctx.stroke();
-
-                const curNorm = (state.currentLeverage - MIN_LEVERAGE) / (MAX_LEVERAGE - MIN_LEVERAGE);
-                const curY = h - 10 - curNorm * (h - 22);
-                ctx.fillStyle = state.currentLeverage >= 28 ? "#fbbf24" : "#22d3ee";
-                ctx.beginPath();
-                ctx.arc(w - 4, curY, state.isHolding ? 5.5 : 3.5, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            // =========================================================================
-            // 9. UI 동기화 & 엔딩 / 명예의 전당(1회 등록 제한) 처리
-            // =========================================================================
-            function syncScreenVisibility() {
-                if (state.phase !== "PLAYING") return;
-                if (state.isHolding) {
-                    el.tradingScreen.classList.remove("hidden");
-                    el.excelScreen.classList.add("hidden");
-                    el.holdBtnIcon.textContent = "💎";
-                    el.holdBtnLabel.textContent = `익절하려면 손 떼기 (${state.currentLeverage.toFixed(1)}x)`;
-                } else {
-                    el.tradingScreen.classList.add("hidden");
-                    el.excelScreen.classList.remove("hidden");
-                    el.holdBtnIcon.textContent = "🔥";
-                    el.holdBtnLabel.textContent = "꾹 눌러 풀매수 / 떼면 엑셀 위장";
-                }
-            }
-
-            function updateStrikesUI() {
-                for (let i = 0; i < MAX_STRIKES; i++) {
-                    if (i < state.strikes) {
-                        el.strikes[i].textContent = "❌";
-                        el.strikes[i].classList.remove("text-slate-600");
-                        el.strikes[i].classList.add("text-rose-500");
-                    } else {
-                        el.strikes[i].textContent = "📄";
-                        el.strikes[i].classList.remove("text-rose-500");
-                        el.strikes[i].classList.add("text-slate-600");
-                    }
-                }
-            }
-
-            function updateAssetUI() {
-                const assetStr = formatKRW(state.asset);
-                const roiPct = Math.round(((state.asset - INITIAL_SEED) / INITIAL_SEED) * 100);
-                const roiStr = roiPct >= 0 ? `(+${roiPct.toLocaleString("ko-KR")}%)` : `(${roiPct.toLocaleString("ko-KR")}%)`;
-                const goalPct = Math.min(100, (state.asset / TARGET_RESIGN_ASSET) * 100);
-
-                el.totalBalanceText.textContent = assetStr;
-                el.roiBadge.textContent = roiStr;
-                el.goalPercentText.textContent = goalPct >= 10 ? `${goalPct.toFixed(1)}%` : `${goalPct.toFixed(2)}%`;
-                el.goalProgressBar.style.width = `${goalPct}%`;
-                el.corpRankBadge.textContent = getCorporateRank(state.asset);
-
-                const lev = state.currentLeverage;
-                el.leverageText.textContent = `${lev.toFixed(1)}x`;
-                el.leverageText.className = lev >= 28
-                    ? "text-xl sm:text-2xl font-black text-amber-300 font-mono-num leading-none my-0.5"
-                    : "text-xl sm:text-2xl font-black text-cyan-400 font-mono-num leading-none my-0.5";
-
-                const previewGain = state.isHolding
-                    ? Math.round(state.asset * Math.pow(lev / 16.5, 1.55) * 0.82 * (state.feverTimer > 0 ? 1.5 : 1.0) * (lev >= 28 ? 1.35 : 1.0))
-                    : 0;
-                el.unrealizedProfitText.textContent = state.isHolding ? `+${formatKRW(previewGain)}` : "+0원";
-                el.orderbookCurrent.textContent = state.isHolding ? `${lev.toFixed(1)}x 매수중` : "1x 대기";
-
-                if (state.feverTimer > 0) {
-                    el.feverBadge.classList.remove("hidden");
-                    el.gameWrapper.classList.add("fever-active");
-                } else {
-                    el.feverBadge.classList.add("hidden");
-                    el.gameWrapper.classList.remove("fever-active");
-                }
-
-                el.excelFormulaAsset.textContent = `=평가자산("${assetStr}", ${roiStr})`;
-                el.excelD4Asset.textContent = assetStr;
-                el.excelD4Roi.textContent = roiStr;
-                el.excelGoalBadge.textContent = `목표 ${goalPct.toFixed(1)}%`;
-            }
-
-            function finishGame(endingType, reasonText) {
-                if (state.phase === "ENDED") return;
-                state.phase = "ENDED";
-                state.isHolding = false;
-                el.holdBuyBtn.classList.remove("holding");
-
-                const isResign = endingType === "RESIGN";
-                if (isResign) {
-                    SoundFX.resignFanfare();
-                }
-
-                state.lastResult = {
-                    ending: endingType,
-                    reason: reasonText,
-                    asset: state.asset,
-                    elapsedSec: Number(state.elapsedSec.toFixed(1)),
-                    strikes: state.strikes
-                };
-
-                el.endingStampBadge.textContent = isResign ? "명예 퇴사" : "권고사직 / 해고";
-                el.endingStampBadge.className = isResign
-                    ? "animate-stamp px-4 py-1 rounded-full text-xs font-black tracking-widest border bg-emerald-500/20 border-emerald-400 text-emerald-300"
-                    : "animate-stamp px-4 py-1 rounded-full text-xs font-black tracking-widest border bg-rose-500/20 border-rose-500 text-rose-300";
-
-                el.endTitle.textContent = isResign ? "사직서 수리 완료!" : "해고 통보 발부!";
-                el.endSubtitle.textContent = reasonText;
-                el.endFinalAsset.textContent = formatKRW(state.asset);
-
-                const roiPct = Math.round(((state.asset - INITIAL_SEED) / INITIAL_SEED) * 100);
-                el.endRoiText.textContent = `${roiPct >= 0 ? "+" : ""}${roiPct.toLocaleString("ko-KR")}%`;
-                el.endTimeRecordText.textContent = state.asset >= TARGET_RESIGN_ASSET
-                    ? `${state.elapsedSec.toFixed(1)}초 조기달성`
-                    : `${state.elapsedSec.toFixed(1)}초 기록`;
-                el.endStrikesText.textContent = `시말서 ${state.strikes}/${MAX_STRIKES}`;
-
-                const worstTop5 = leaderboard.length < 5 ? 0 : leaderboard[leaderboard.length - 1].asset;
-                const qualifiesTop5 = state.asset > worstTop5 || leaderboard.length < 5;
-
-                state.hasRegisteredCurrentRun = false;
-                state.eligibleForRegister = qualifiesTop5;
-
-                if (qualifiesTop5) {
-                    el.recordRegisterBox.classList.remove("hidden");
-                    el.playerNameInput.value = "";
-                    el.playerNameInput.disabled = false;
-                    el.saveRecordBtn.disabled = false;
-                    el.saveRecordBtn.textContent = "등록";
-                    el.recordRegisterHeader.textContent = "👑 TOP 5 기록 달성! 이름 등록 (1회 제한)";
-                    el.recordRegisterStatus.textContent = "* 이번 판에서 등록을 완료하면 이름이 고정됩니다.";
-                } else {
-                    el.recordRegisterBox.classList.add("hidden");
-                }
-
-                renderLeaderboardBoards();
-                el.endModal.classList.remove("hidden");
-            }
-
-            function handleRegisterRecord() {
-                if (!state.eligibleForRegister || state.hasRegisteredCurrentRun || !state.lastResult) {
-                    showToast("이미 이 판의 기록을 등록했습니다.");
-                    return;
-                }
-
-                const rawName = (el.playerNameInput.value || "").trim();
-                const cleanName = rawName.length > 0 ? rawName.slice(0, 12) : "익명단타러";
-
-                state.hasRegisteredCurrentRun = true;
-                el.playerNameInput.disabled = true;
-                el.saveRecordBtn.disabled = true;
-                el.saveRecordBtn.textContent = "완료";
-                el.recordRegisterStatus.textContent = `✅ '${cleanName}' 님 기록이 명예의 전당에 등록되었습니다!`;
-
-                leaderboard = leaderboard.map((item) => ({ ...item, isPlayer: false }));
-                leaderboard.push({
-                    id: `run-${Date.now()}`,
-                    name: cleanName,
-                    asset: state.lastResult.asset,
-                    elapsedSec: state.lastResult.elapsedSec,
-                    ending: state.lastResult.ending,
-                    isPlayer: true
-                });
-
-                saveLeaderboard();
-                renderLeaderboardBoards();
-                showToast("명예의 전당 등록 완료!");
-            }
-
-            function startGame() {
-                SoundFX.ensureContext();
-                resizeCanvases();
-
-                state.phase = "PLAYING";
-                state.timeLeft = GAME_DURATION;
-                state.elapsedSec = 0;
-                state.asset = INITIAL_SEED;
-                state.strikes = 0;
-                state.isHolding = false;
-                state.holdDuration = 0;
-                state.wavePhase = 0;
-                randomizeWavePattern();
-                state.currentLeverage = MIN_LEVERAGE;
-                state.snipeStreak = 0;
-                state.feverTimer = 0;
-                state.caughtCooldown = 0;
-                state.lastResult = null;
-                state.hasRegisteredCurrentRun = false;
-                state.eligibleForRegister = false;
-
-                villains = createVillains();
-                el.bossSpeech.classList.add("opacity-0");
-                el.caughtFlashOverlay.classList.add("hidden");
-                el.peakSnipeOverlay.classList.add("hidden");
-                el.startModal.classList.add("hidden");
-                el.endModal.classList.add("hidden");
-
-                let newsIdx = 0;
-                el.newsTickerText.textContent = NEWS_ITEMS[newsIdx];
-                clearInterval(startGame._newsTimer);
-                startGame._newsTimer = setInterval(() => {
-                    if (state.phase === "PLAYING") {
-                        newsIdx = (newsIdx + 1) % NEWS_ITEMS.length;
-                        el.newsTickerText.textContent = NEWS_ITEMS[newsIdx];
-                    }
-                }, 6500);
-
-                updateStrikesUI();
-                updateAssetUI();
-                syncScreenVisibility();
-            }
-
-            // =========================================================================
-            // 10. 메인 게임 루프 (60fps)
-            // =========================================================================
-            let lastFrameTime = performance.now();
-
-            function updateSimulation(dt) {
-                const clampedDt = Math.min(dt, 0.05);
-
-                if (state.phase === "PLAYING") {
-                    state.elapsedSec += clampedDt;
-                    state.timeLeft = Math.max(0, GAME_DURATION - state.elapsedSec);
-                    el.timerText.textContent = `${state.timeLeft.toFixed(1)}s`;
-
-                    if (state.feverTimer > 0) {
-                        state.feverTimer = Math.max(0, state.feverTimer - clampedDt);
-                    }
-                    if (state.caughtCooldown > 0) {
-                        state.caughtCooldown = Math.max(0, state.caughtCooldown - clampedDt);
-                    }
-
-                    if (state.isHolding) {
-                        state.holdDuration += clampedDt;
-                        state.wavePhase += clampedDt * 5.4;
-                    } else {
-                        state.wavePhase += clampedDt * 2.2;
-                    }
-                    state.currentLeverage = state.isHolding
-                        ? computeSpikeLeverage(state.wavePhase, state.holdDuration)
-                        : MIN_LEVERAGE;
-
-                    let maxDangerRatio = 0;
-                    let anyLooking = false;
-                    let anyWarning = false;
-                    let activeLooker = null;
-
-                    const progressRatio = state.elapsedSec / GAME_DURATION;
-                    const tempoScale = 1 + progressRatio * 0.35;
-
-                    villains.forEach((v) => {
-                        v.modeTimer -= clampedDt * tempoScale;
-
-                        if (v.mode === "BACK") {
-                            v.xNorm += v.dir * v.speedNorm * clampedDt * tempoScale;
-                            if (v.xNorm < 0.14) {
-                                v.xNorm = 0.14;
-                                v.dir = 1;
-                            } else if (v.xNorm > 0.86) {
-                                v.xNorm = 0.86;
-                                v.dir = -1;
-                            }
-
-                            if (v.modeTimer <= 0) {
-                                v.mode = "TURN_WARN";
-                                v.modeTimer = v.warnDuration;
-                                SoundFX.warnBeep();
-                            }
-                        } else if (v.mode === "TURN_WARN") {
-                            anyWarning = true;
-                            maxDangerRatio = Math.max(maxDangerRatio, 0.65);
-                            if (v.modeTimer <= 0) {
-                                v.mode = "LOOKING";
-                                v.modeTimer = v.id === "park" ? 0.95 : 1.25;
-                            }
-                        } else if (v.mode === "LOOKING") {
-                            anyLooking = true;
-                            activeLooker = v;
-                            maxDangerRatio = 1.0;
-
-                            if (state.isHolding) {
-                                triggerCaught(v);
-                            }
-
-                            if (v.modeTimer <= 0) {
-                                v.mode = "BACK";
-                                v.modeTimer = 1.45 + Math.random() * 1.45;
-                                if (Math.random() < 0.45) {
-                                    v.dir *= -1;
-                                }
-                            }
-                        }
-                    });
-
-                    const pct = Math.round(maxDangerRatio * 100);
-                    el.suspicionPercent.textContent = `${pct}%`;
-                    el.suspicionBar.style.width = `${pct}%`;
-
-                    if (anyLooking && activeLooker) {
-                        el.bossStatusLabel.textContent = `🚨 ${activeLooker.name} 정면 감시 중! 엑셀 위장!`;
-                        el.bossStatusLabel.className = "text-rose-400 font-black truncate";
-                        el.visualAlertEdge.className = "pointer-events-none absolute inset-0 z-30 danger-edge opacity-100";
-                    } else if (anyWarning) {
-                        el.bossStatusLabel.textContent = "⚠️ 고개 돌리는 중(!) 즉시 손을 떼세요!";
-                        el.bossStatusLabel.className = "text-amber-300 font-black truncate";
-                        el.visualAlertEdge.className = "pointer-events-none absolute inset-0 z-30 opacity-40 border-4 border-amber-400/70";
-                    } else {
-                        el.bossStatusLabel.textContent = "🚶 3인 뒤통수 순찰 중 (풀매수 기회!)";
-                        el.bossStatusLabel.className = "text-cyan-300 truncate";
-                        el.visualAlertEdge.className = "pointer-events-none absolute inset-0 z-30 opacity-0";
-                    }
-
-                    updateAssetUI();
-
-                    if (state.timeLeft <= 0) {
-                        finishGame("RESIGN", "60초 생존 완주! 퇴직금과 단타 수익으로 명예 퇴사합니다!");
-                    }
-                } else {
-                    state.wavePhase += clampedDt * 2.0;
-                }
-
-                const bRect = el.bossCanvas.getBoundingClientRect();
-                if (bRect.width > 0 && bRect.height > 0) {
-                    drawOfficeBackground(bossCtx, bRect.width, bRect.height);
-                    villains.forEach((v) => drawSemiRealisticVillain(bossCtx, v, bRect.width, bRect.height, state.elapsedSec));
-                }
-
-                const cRect = el.chartCanvas.getBoundingClientRect();
-                if (cRect.width > 0 && cRect.height > 0) {
-                    drawLeverageChart(chartCtx, cRect.width, cRect.height);
-                }
-            }
-
-            function gameLoop(now) {
-                const dt = (now - lastFrameTime) / 1000;
-                lastFrameTime = now;
-                try {
-                    updateSimulation(dt);
-                } catch (_) {}
-                requestAnimationFrame(gameLoop);
-            }
-
-            // =========================================================================
-            // 11. 모바일 터치 & 포인터 & 키보드 이벤트 바인딩
-            // =========================================================================
-            function beginHoldBuy(e) {
-                if (e && typeof e.preventDefault === "function") {
-                    e.preventDefault();
-                }
-                SoundFX.ensureContext();
-                if (state.phase !== "PLAYING" || state.isHolding) return;
-                state.isHolding = true;
-                state.holdDuration = 0;
-                state.wavePhase = 0;
-                // 버튼을 누를 때마다 파동 시작 시점(위상·파동 조합)을 무작위로 변경
-                randomizeWavePattern();
-                state.currentLeverage = computeSpikeLeverage(state.wavePhase, state.holdDuration);
-                el.floatingStatus.classList.add("hidden");
-                el.holdBuyBtn.classList.add("holding");
-                syncScreenVisibility();
-                updateAssetUI();
-            }
-
-            function endHoldBuy(e) {
-                if (e && typeof e.preventDefault === "function") {
-                    e.preventDefault();
-                }
-                if (state.phase !== "PLAYING" || !state.isHolding) return;
-                settleTradeOnRelease();
-            }
-
-            el.holdBuyBtn.addEventListener("pointerdown", beginHoldBuy, { passive: false });
-            el.holdBuyBtn.addEventListener("touchstart", beginHoldBuy, { passive: false });
-
-            window.addEventListener("pointerup", endHoldBuy, { passive: false });
-            window.addEventListener("pointercancel", endHoldBuy, { passive: false });
-            window.addEventListener("touchend", endHoldBuy, { passive: false });
-            window.addEventListener("touchcancel", endHoldBuy, { passive: false });
-
-            window.addEventListener("blur", () => {
-                if (state.phase === "PLAYING" && state.isHolding) settleTradeOnRelease();
-            });
-            document.addEventListener("visibilitychange", () => {
-                if (document.hidden && state.phase === "PLAYING" && state.isHolding) settleTradeOnRelease();
-            });
-
-            window.addEventListener("keydown", (e) => {
-                if (e.code === "Space" && !e.repeat && state.phase === "PLAYING" && document.activeElement !== el.playerNameInput) {
-                    e.preventDefault();
-                    beginHoldBuy(e);
-                }
-            });
-            window.addEventListener("keyup", (e) => {
-                if (e.code === "Space" && state.phase === "PLAYING" && document.activeElement !== el.playerNameInput) {
-                    e.preventDefault();
-                    endHoldBuy(e);
-                }
-            });
-
-            el.muteBtn.addEventListener("click", () => {
-                SoundFX.muted = !SoundFX.muted;
-                el.muteBtn.textContent = SoundFX.muted ? "🔇" : "🔊";
-                if (!SoundFX.muted) SoundFX.ensureContext();
-            });
-
-            el.startGameBtn.addEventListener("click", startGame);
-            el.restartGameBtn.addEventListener("click", startGame);
-            el.saveRecordBtn.addEventListener("click", handleRegisterRecord);
-
-            el.shareResultBtn.addEventListener("click", () => {
-                const res = state.lastResult;
-                const assetText = res ? formatKRW(res.asset) : formatKRW(state.asset);
-                const statusText = res && res.ending === "RESIGN"
-                    ? `명예 퇴사 (${Number(res.elapsedSec).toFixed(1)}초)`
-                    : `해고 통보 (${res ? Number(res.elapsedSec).toFixed(1) : "60.0"}초)`;
-                const topName = leaderboard[0] ? `${leaderboard[0].name} (${formatKRW(leaderboard[0].asset)})` : assetText;
-                const shareText = `[눈치 단타: 바이스 오피스 60초]\n내 기록: ${assetText} | ${statusText}\n명예의 전당 1위: ${topName}\n도전하기: https://tellabo.github.io/reverage/`;
-
-                try {
-                    const tempArea = document.createElement("textarea");
-                    tempArea.value = shareText;
-                    document.body.appendChild(tempArea);
-                    tempArea.select();
-                    document.execCommand("copy");
-                    document.body.removeChild(tempArea);
-                    showToast("단톡방 공유 텍스트 복사 완료!");
-                } catch (_) {
-                    showToast("복사할 수 없는 환경입니다.");
-                }
-            });
-
-            window.addEventListener("resize", resizeCanvases);
-            window.addEventListener("orientationchange", () => setTimeout(resizeCanvases, 120));
-
-            renderLeaderboardBoards();
-            updateStrikesUI();
-            updateAssetUI();
-            resizeCanvases();
-            requestAnimationFrame(gameLoop);
-        })();
-    </script>
+    <div class="controls-hint">← → / A D 또는 화면 좌·우 터치로 라인 변경</div>
+
+    <div class="overlay" id="start-screen">
+      <div class="title">REVERAGE RUN</div>
+      <p class="sub">장애물을 피하며 거리를 늘리고 속도를 끌어올리세요. 코너링 감각으로 클린 런에 도전해보세요.</p>
+      <button class="btn" id="start-btn">주행 시작</button>
+    </div>
+
+    <div class="overlay hidden" id="gameover-screen">
+      <div class="title" id="go-title">RUN ENDED</div>
+      <p class="sub" id="go-summary">기록: 0점</p>
+      <button class="btn" id="retry-btn">다시 시작</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const speedEl = document.getElementById('speed');
+    const bestEl = document.getElementById('best');
+    const startScreen = document.getElementById('start-screen');
+    const gameoverScreen = document.getElementById('gameover-screen');
+    const goSummary = document.getElementById('go-summary');
+    const startBtn = document.getElementById('start-btn');
+    const retryBtn = document.getElementById('retry-btn');
+
+    let w = 0, h = 0, dpr = 1;
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = rect.width;
+      h = rect.height;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const LANES = 3;
+    let bestScore = Number(localStorage.getItem('reverage_best') || 0);
+    bestEl.textContent = bestScore;
+
+    let state = 'start'; // 'start' | 'playing' | 'gameover'
+    let score = 0;
+    let speed = 360; // px/sec
+    let targetLane = 1;
+    let playerX = 0;
+    let roadOffset = 0;
+    let obstacles = [];
+    let spawnTimer = 0;
+    let keys = { left: false, right: false };
+
+    function laneCenterX(lane) {
+      const roadW = Math.min(w * 0.62, 420);
+      const roadLeft = (w - roadW) / 2;
+      const laneW = roadW / LANES;
+      return roadLeft + laneW * (lane + 0.5);
+    }
+
+    function resetGame() {
+      score = 0;
+      speed = 380;
+      targetLane = 1;
+      playerX = laneCenterX(1);
+      obstacles = [];
+      spawnTimer = 0.4;
+      scoreEl.textContent = '0';
+      speedEl.textContent = '120';
+    }
+
+    function startGame() {
+      resetGame();
+      state = 'playing';
+      startScreen.classList.add('hidden');
+      gameoverScreen.classList.add('hidden');
+    }
+
+    function endGame() {
+      state = 'gameover';
+      const finalScore = Math.floor(score);
+      if (finalScore > bestScore) {
+        bestScore = finalScore;
+        localStorage.setItem('reverage_best', String(bestScore));
+        bestEl.textContent = bestScore;
+      }
+      goSummary.textContent = `최종 점수: ${finalScore}점 · 최고 기록: ${bestScore}점`;
+      gameoverScreen.classList.remove('hidden');
+    }
+
+    startBtn.addEventListener('click', startGame);
+    retryBtn.addEventListener('click', startGame);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+        if (!keys.left && state === 'playing') targetLane = Math.max(0, targetLane - 1);
+        keys.left = true;
+      }
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+        if (!keys.right && state === 'playing') targetLane = Math.min(LANES - 1, targetLane + 1);
+        keys.right = true;
+      }
+      if ((e.key === ' ' || e.key === 'Enter') && state !== 'playing') {
+        startGame();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (state !== 'playing') return;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      if (x < rect.width / 2) targetLane = Math.max(0, targetLane - 1);
+      else targetLane = Math.min(LANES - 1, targetLane + 1);
+    });
+
+    function spawnObstacle() {
+      const lane = Math.floor(Math.random() * LANES);
+      const obsW = Math.min(w * 0.14, 72);
+      const obsH = 44;
+      obstacles.push({
+        lane,
+        y: -obsH - 20,
+        w: obsW,
+        h: obsH,
+        color: Math.random() > 0.5 ? '#f97316' : '#ef4444'
+      });
+    }
+
+    function drawRoad() {
+      ctx.fillStyle = '#111622';
+      ctx.fillRect(0, 0, w, h);
+
+      const roadW = Math.min(w * 0.62, 420);
+      const roadLeft = (w - roadW) / 2;
+      const laneW = roadW / LANES;
+
+      ctx.fillStyle = '#1e2636';
+      ctx.fillRect(roadLeft, 0, roadW, h);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(roadLeft - 4, 0, 4, h);
+      ctx.fillRect(roadLeft + roadW, 0, 4, h);
+
+      ctx.strokeStyle = 'rgba(244, 246, 251, 0.26)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([24, 24]);
+      ctx.lineDashOffset = -roadOffset;
+
+      for (let i = 1; i < LANES; i++) {
+        const x = roadLeft + laneW * i;
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+
+    function drawPlayer() {
+      const carW = Math.min(w * 0.12, 54);
+      const carH = 86;
+      const carY = h - carH - 42;
+      const tilt = (laneCenterX(targetLane) - playerX) * 0.0035;
+
+      ctx.save();
+      ctx.translate(playerX, carY + carH / 2);
+      ctx.rotate(tilt);
+
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath();
+      ctx.roundRect(-carW / 2 + 4, -carH / 2 + 6, carW, carH, 12);
+      ctx.fill();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.roundRect(-carW / 2, -carH / 2, carW, carH, 12);
+      ctx.fill();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(-carW * 0.34, -carH * 0.24, carW * 0.68, carH * 0.52, 7);
+      ctx.fill();
+
+      ctx.fillStyle = '#5eead4';
+      ctx.fillRect(-carW * 0.36, -carH / 2 + 3, carW * 0.22, 5);
+      ctx.fillRect(carW * 0.14, -carH / 2 + 3, carW * 0.22, 5);
+
+      ctx.fillStyle = '#fb7185';
+      ctx.fillRect(-carW * 0.36, carH / 2 - 8, carW * 0.22, 5);
+      ctx.fillRect(carW * 0.14, carH / 2 - 8, carW * 0.22, 5);
+
+      ctx.restore();
+      return { x: playerX, y: carY + carH / 2, w: carW * 0.78, h: carH * 0.82 };
+    }
+
+    function drawObstacles() {
+      for (const obs of obstacles) {
+        const cx = laneCenterX(obs.lane);
+        ctx.fillStyle = obs.color;
+        ctx.beginPath();
+        ctx.roundRect(cx - obs.w / 2, obs.y, obs.w, obs.h, 10);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (state === 'playing') {
+        speed += dt * 14;
+        score += dt * (speed * 0.06);
+        roadOffset = (roadOffset + speed * dt) % 48;
+
+        const desiredX = laneCenterX(targetLane);
+        playerX += (desiredX - playerX) * Math.min(1, dt * 16);
+
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          spawnObstacle();
+          spawnTimer = Math.max(0.42, 1.05 - (speed - 380) / 1200);
+        }
+
+        for (const obs of obstacles) {
+          obs.y += speed * dt;
+        }
+        obstacles = obstacles.filter((obs) => obs.y < h + 100);
+
+        scoreEl.textContent = String(Math.floor(score));
+        speedEl.textContent = String(Math.round(120 + (speed - 380) * 0.25));
+      } else {
+        if (!playerX) playerX = laneCenterX(1);
+        roadOffset = (roadOffset + 90 * dt) % 48;
+      }
+
+      drawRoad();
+      drawObstacles();
+      const pBox = drawPlayer();
+
+      if (state === 'playing') {
+        for (const obs of obstacles) {
+          const ox = laneCenterX(obs.lane);
+          const oy = obs.y + obs.h / 2;
+          const hitX = Math.abs(pBox.x - ox) < (pBox.w + obs.w * 0.8) / 2;
+          const hitY = Math.abs(pBox.y - oy) < (pBox.h + obs.h * 0.8) / 2;
+          if (hitX && hitY) {
+            endGame();
+            break;
+          }
+        }
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
 </body>
 </html>
