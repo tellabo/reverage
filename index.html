@@ -185,7 +185,7 @@
                     <span id="strike3" class="text-xs text-slate-600 transition-all">📄</span>
                 </div>
 
-                <button id="muteBtn" type="button" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-950/90 border border-slate-700 flex items-center justify-center text-xs sm:text-sm hover:bg-slate-800 active:scale-90 transition shrink-0 cursor-pointer" aria-label="음소거 토글">
+                <button id="muteBtn" type="button" style="touch-action: manipulation; -webkit-tap-highlight-color: rgba(148,163,184,0.25);" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-950/90 border border-slate-700 flex items-center justify-center text-xs sm:text-sm hover:bg-slate-800 active:scale-90 transition shrink-0 cursor-pointer" aria-label="음소거 토글">
                     🔊
                 </button>
             </div>
@@ -456,7 +456,8 @@
                         <button
                             id="saveRecordBtn"
                             type="button"
-                            class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shrink-0 cursor-pointer transition"
+                            style="touch-action: manipulation; -webkit-tap-highlight-color: rgba(251,191,36,0.35);"
+                            class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-black text-xs shrink-0 cursor-pointer transition"
                         >
                             등록
                         </button>
@@ -475,10 +476,10 @@
 
             <!-- 하단 공유 & 재도전 버튼 -->
             <div class="w-full max-w-[365px] flex gap-2 mt-3 shrink-0">
-                <button id="shareResultBtn" type="button" class="flex-1 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-cyan-400/50 text-cyan-300 font-black text-xs sm:text-sm cursor-pointer transition">
+                <button id="shareResultBtn" type="button" style="touch-action: manipulation; -webkit-tap-highlight-color: rgba(34,211,238,0.25);" class="flex-1 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-cyan-400/50 text-cyan-300 font-black text-xs sm:text-sm cursor-pointer transition">
                     📋 단톡방 기록 복사
                 </button>
-                <button id="restartGameBtn" type="button" class="flex-[1.3] py-3 rounded-2xl bg-gradient-to-r from-fuchsia-600 via-pink-500 to-cyan-500 text-white font-title text-base sm:text-lg tracking-wider shadow-xl cursor-pointer transition">
+                <button id="restartGameBtn" type="button" style="touch-action: manipulation; -webkit-tap-highlight-color: rgba(236,72,153,0.35);" class="flex-[1.3] py-3 rounded-2xl bg-gradient-to-r from-fuchsia-600 via-pink-500 to-cyan-500 text-white font-title text-base sm:text-lg tracking-wider shadow-xl cursor-pointer transition">
                     다시 도전하기 ↻
                 </button>
             </div>
@@ -1667,31 +1668,27 @@
                 }
             });
 
-            el.muteBtn.addEventListener("click", () => {
-                SoundFX.muted = !SoundFX.muted;
-                el.muteBtn.textContent = SoundFX.muted ? "🔇" : "🔊";
-                if (!SoundFX.muted) SoundFX.ensureContext();
-            });
-
-            let startTouchHandled = false;
-            el.startGameBtn.addEventListener("touchend", (e) => {
-                e.preventDefault();
-                startTouchHandled = true;
-                startGame();
-                setTimeout(() => { startTouchHandled = false; }, 350);
-            }, { passive: false });
-
-            el.startGameBtn.addEventListener("click", (e) => {
-                if (startTouchHandled) {
+            function bindMobileSafeTap(btn, handler) {
+                if (!btn) return;
+                let touchLock = false;
+                btn.addEventListener("touchend", (e) => {
                     e.preventDefault();
-                    return;
-                }
-                startGame();
-            });
-            el.restartGameBtn.addEventListener("click", startGame);
-            el.saveRecordBtn.addEventListener("click", handleRegisterRecord);
+                    e.stopPropagation();
+                    touchLock = true;
+                    handler(e);
+                    setTimeout(() => { touchLock = false; }, 350);
+                }, { passive: false });
 
-            el.shareResultBtn.addEventListener("click", () => {
+                btn.addEventListener("click", (e) => {
+                    if (touchLock) {
+                        e.preventDefault();
+                        return;
+                    }
+                    handler(e);
+                });
+            }
+
+            function copyShareText() {
                 const res = state.lastResult;
                 const assetText = res ? formatKRW(res.asset) : formatKRW(state.asset);
                 const statusText = res && res.ending === "RESIGN"
@@ -1700,18 +1697,43 @@
                 const topName = leaderboard[0] ? `${leaderboard[0].name} (${formatKRW(leaderboard[0].asset)})` : assetText;
                 const shareText = `[눈치 단타: 바이스 오피스 60초]\n내 기록: ${assetText} | ${statusText}\n명예의 전당 1위: ${topName}\n도전하기: https://tellabo.github.io/reverage/`;
 
-                try {
-                    const tempArea = document.createElement("textarea");
-                    tempArea.value = shareText;
-                    document.body.appendChild(tempArea);
-                    tempArea.select();
-                    document.execCommand("copy");
-                    document.body.removeChild(tempArea);
-                    showToast("단톡방 공유 텍스트 복사 완료!");
-                } catch (_) {
-                    showToast("복사할 수 없는 환경입니다.");
+                const fallbackCopy = () => {
+                    try {
+                        const tempArea = document.createElement("textarea");
+                        tempArea.value = shareText;
+                        tempArea.setAttribute("readonly", "");
+                        tempArea.style.position = "fixed";
+                        tempArea.style.left = "-9999px";
+                        document.body.appendChild(tempArea);
+                        tempArea.select();
+                        tempArea.setSelectionRange(0, tempArea.value.length);
+                        const ok = document.execCommand("copy");
+                        document.body.removeChild(tempArea);
+                        showToast(ok ? "단톡방 공유 텍스트 복사 완료!" : "복사할 수 없는 환경입니다.");
+                    } catch (_) {
+                        showToast("복사할 수 없는 환경입니다.");
+                    }
+                };
+
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+                    navigator.clipboard.writeText(shareText)
+                        .then(() => showToast("단톡방 공유 텍스트 복사 완료!"))
+                        .catch(fallbackCopy);
+                } else {
+                    fallbackCopy();
                 }
+            }
+
+            bindMobileSafeTap(el.muteBtn, () => {
+                SoundFX.muted = !SoundFX.muted;
+                el.muteBtn.textContent = SoundFX.muted ? "🔇" : "🔊";
+                if (!SoundFX.muted) SoundFX.ensureContext();
             });
+
+            bindMobileSafeTap(el.startGameBtn, startGame);
+            bindMobileSafeTap(el.restartGameBtn, startGame);
+            bindMobileSafeTap(el.saveRecordBtn, handleRegisterRecord);
+            bindMobileSafeTap(el.shareResultBtn, copyShareText);
 
             window.addEventListener("resize", resizeCanvases);
             window.addEventListener("orientationchange", () => setTimeout(resizeCanvases, 120));
